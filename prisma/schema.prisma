@@ -1,0 +1,37 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model Property {
+  id          String   @id @default(cuid())
+  title       String
+  description String
+  category    String   // Room, Apartment, Lodge, Restaurant
+  price       Float
+  location    String
+  images      String   // JSON string of image URLs
+  rating      Float    @default(4.9)
+  beds        Int      @default(1)
+  baths       Int      @default(1)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  bookings    Booking[]
+}
+
+model Booking {
+  id            String   @id @default(cuid())
+  propertyId    String
+  property      Property @relation(fields: [propertyId], references: [id])
+  startDate     DateTime
+  endDate       DateTime
+  totalPrice    Float
+  customerName  String
+  customerEmail String
+  status        String   @default("pending") // pending, confirmed, cancelled
+  createdAt     DateTime @default(now())
+}
